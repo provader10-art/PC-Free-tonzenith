@@ -59,13 +59,31 @@ def read_env() -> dict[str, str]:
     return values
 
 
+def runtime_mode() -> str:
+    if os.environ.get("CODESPACES", "").lower() == "true":
+        return "codespaces-software"
+    return "kvm" if Path("/dev/kvm").exists() else "software"
+
+
 def docker_available() -> bool:
-    return shutil.which("docker") is not None
+    if shutil.which("docker") is None:
+        return False
+    try:
+        check = subprocess.run(["docker", "info"], capture_output=True, text=True, timeout=8, check=False)
+        return check.returncode == 0
+    except (subprocess.TimeoutExpired, OSError):
+        return False
 
 
 def compose(args: list[str], timeout: int = 20) -> subprocess.CompletedProcess[str]:
+    files = ["-f", "docker-compose.yml"]
+    mode = runtime_mode()
+    if mode == "kvm":
+        files += ["-f", "docker-compose.kvm.yml"]
+    elif mode == "codespaces-software":
+        files += ["-f", "docker-compose.codespaces.yml"]
     return subprocess.run(
-        ["docker", "compose", *args],
+        ["docker", "compose", *files, *args],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -80,11 +98,13 @@ def snapshot() -> dict:
         pass
     docker = docker_available()
     kvm = Path("/dev/kvm").exists()
+    mode = runtime_mode()
     result = {
         "project": "PC-Free",
         "platform": platform.platform(),
         "dockerAvailable": docker,
         "kvmAvailable": kvm,
+        "runtimeMode": mode,
         "envConfigured": ENV_FILE.exists(),
         "settings": {k: v for k, v in values.items() if k != "WINDOWS_PASSWORD"},
         "passwordConfigured": bool(values.get("WINDOWS_PASSWORD")) and values.get("WINDOWS_PASSWORD") != "ChangeThisToALongUniquePassword",
@@ -94,8 +114,10 @@ def snapshot() -> dict:
         "message": "",
     }
     if not docker:
-        result["message"] = "Docker CLI was not found. Install Docker and start its daemon on the VM host."
+        result["message"] = "Docker daemon is unavailable. In Codespaces, rebuild the dev container and check the Docker-in-Docker feature."
         return result
+    if mode != "kvm":
+        result["message"] = "Software emulation is selected. The dashboard and VM controls are available, but Windows performance will be significantly slower without KVM."
     try:
         ps = compose(["ps", "--format", "json"], timeout=12)
         if ps.returncode == 0:
@@ -268,15 +290,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(503, {"error": "Docker is not installed or is not available on PATH."})
             return
         if action == "start":
+            if not docker_available():
+                self.send_json(503, {"error": "Docker daemon is not reachable. Check the Codespaces Docker-in-Docker setup or start Docker Desktop."})
+                return
             if not ENV_FILE.exists():
                 self.send_json(400, {"error": "Create your .env settings first."})
                 return
             password = read_env().get("WINDOWS_PASSWORD", "")
             if not password or password == "ChangeThisToALongUniquePassword":
                 self.send_json(400, {"error": "Set a unique WINDOWS_PASSWORD in Settings before starting."})
-                return
-            if not Path("/dev/kvm").exists():
-                self.send_json(409, {"error": "This host does not expose /dev/kvm. PC-Free needs KVM on a supported Linux host; GitHub Codespaces may open the dashboard but cannot be assumed to run the Windows VM."})
                 return
         try:
             result = compose(commands[action], timeout=90)
@@ -287,7 +309,12 @@ class Handler(BaseHTTPRequestHandler):
         if result.returncode != 0:
             self.send_json(500, {"error": output[-1200:] or "Docker Compose failed."})
             return
-        self.send_json(200, {"ok": True, "message": {"start": "Windows container started. The first installation can take several minutes.", "stop": "Windows container stopped. Your VM data was kept.", "restart": "Windows container restarted."}[action]})
+        messages = {
+            "start": "Windows container started. The first installation can take a long time. " + ("KVM acceleration is enabled." if runtime_mode() == "kvm" else "Software emulation is active; expect significantly slower performance."),
+            "stop": "Windows container stopped. Your VM data was kept.",
+            "restart": "Windows container restarted.",
+        }
+        self.send_json(200, {"ok": True, "message": messages[action]})
 
 
 if __name__ == "__main__":
