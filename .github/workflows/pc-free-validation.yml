@@ -21,6 +21,14 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q control-center scripts
 
+      - name: Validate frontend and shell syntax
+        run: |
+          node --check control-center/web/app.js
+          bash -n scripts/*.sh
+
+      - name: Validate devcontainer JSON
+        run: python -m json.tool .devcontainer/devcontainer.json > /dev/null
+
       - name: Run Control Center tests
         run: python -m unittest discover -s tests -v
 
