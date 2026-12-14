@@ -2,27 +2,33 @@ $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw "Docker was not found. Install Docker Desktop, start it, and run this script again."
+    throw "Docker was not found. Install Docker Desktop and start it."
 }
-
+docker info | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    throw "Docker daemon is unavailable. Start Docker Desktop and retry."
+}
 docker compose version | Out-Null
-
+if ($LASTEXITCODE -ne 0) {
+    throw "Docker Compose v2 is required."
+}
 if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
-    Write-Host "Created .env. Edit WINDOWS_PASSWORD in that file, then run this script again." -ForegroundColor Yellow
+    Write-Host "Created .env. Edit WINDOWS_PASSWORD, then run this script again." -ForegroundColor Yellow
     exit 1
 }
-
-$envLines = Get-Content ".env"
-if ($envLines -match "^WINDOWS_PASSWORD=ChangeThisToALongUniquePassword$") {
+if ((Get-Content ".env" | Where-Object { $_ -match '^WINDOWS_PASSWORD=ChangeThisToALongUniquePassword$' }).Count -gt 0) {
     throw "Change the example WINDOWS_PASSWORD in .env before starting."
 }
 
 New-Item -ItemType Directory -Force -Path "data/windows", "data/shared" | Out-Null
+# Docker Desktop on Windows does not generally expose /dev/kvm to Linux containers.
+# Use the portable software-emulation configuration; a Linux KVM host is recommended.
 docker compose config --quiet
+if ($LASTEXITCODE -ne 0) { throw "Docker Compose configuration is invalid." }
 docker compose up -d
+if ($LASTEXITCODE -ne 0) { throw "PC-Free failed to start. Run: docker compose logs windows" }
 docker compose ps
-
 Write-Host ""
-Write-Host "When Windows is ready, open http://localhost:8006"
-Write-Host "View logs with: docker compose logs -f windows"
+Write-Host "Open http://localhost:8006 when Windows finishes installing."
+Write-Host "Note: without KVM acceleration, software emulation is significantly slower." -ForegroundColor Yellow
