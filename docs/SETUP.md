@@ -144,9 +144,9 @@ Open http://localhost:8765. The dashboard uses Python's standard library and pro
 
 On Windows, use `Start-Control-Center.ps1`.
 
-### GitHub Codespaces development
+### GitHub Codespaces dashboard
 
-The repository includes `.devcontainer/devcontainer.json`. Open the fork in Codespaces and the Control Center starts on forwarded port 8765. Codespaces is intended for source editing and dashboard development. The Windows VM still requires a host with `/dev/kvm`; Codespaces does not guarantee that device or nested virtualization.
+The repository's devcontainer installs Docker-in-Docker and starts the Control Center on forwarded port 8765. It also forwards the Windows viewer on port 8006. Follow the **GitHub Codespaces: VM mode** steps below to attempt a Windows guest boot using QEMU software emulation when KVM is unavailable.
 
 
 ### GitHub Codespaces: VM mode
