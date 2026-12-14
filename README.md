@@ -8,7 +8,7 @@ PC-Free packages the [dockur/windows](https://github.com/dockur/windows) virtual
 
 ### What you need
 
-- A Linux host with hardware virtualization (Intel VT-x or AMD-V) enabled and available as `/dev/kvm`.
+- A Linux host with hardware virtualization (Intel VT-x or AMD-V) enabled and available as `/dev/kvm` is recommended for good performance.
 - Docker Engine and the Docker Compose v2 plugin.
 - At least 2 GB of available RAM; 8 GB or more is recommended for a more comfortable Windows desktop.
 - At least 32 GB of free disk space.
@@ -48,7 +48,9 @@ Or use Docker Compose directly:
 docker compose up -d
 ```
 
-On Windows PowerShell, after configuring Docker Desktop and confirming the host supports the required virtualization:
+On a Linux host with KVM, use the helper script (it detects KVM and enables acceleration). Without KVM, the base Compose file selects software emulation, which is much slower.
+
+On Windows PowerShell, after configuring Docker Desktop:
 
 ```powershell
 .\Start-PC-Free.ps1
@@ -85,11 +87,11 @@ Linux helper scripts are also included:
 
 ## Configure your VM
 
-All personal settings are in `.env`. The defaults are intentionally modest:
+All personal settings are in `.env`. Windows 10 Pro is the default guest. Windows 10 Pro, LTSC, and Enterprise are supported by the upstream image. Windows 11 Pro, LTSC, and Enterprise are also selectable. The defaults are intentionally modest:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `WINDOWS_VERSION` | `11` | Windows version to install (`10` or `11`) |
+| `WINDOWS_VERSION` | `10` | Windows guest: `10`, `10l`, `10e`, `11`, `11l`, or `11e` |
 | `WINDOWS_LANGUAGE` | `English` | Installation language |
 | `WINDOWS_USERNAME` | `PCFree` | Windows account name |
 | `WINDOWS_PASSWORD` | You choose | Windows account password |
@@ -184,3 +186,14 @@ On Windows, run `Start-Control-Center.ps1`.
 Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith). The included `.devcontainer/devcontainer.json` forwards port 8765 privately and starts the dashboard automatically. Codespaces is supported for editing and previewing the dashboard, but it is not a guaranteed Windows VM host because `/dev/kvm` may not be available. Codespaces usage may incur charges.
 
 The saved Windows password is never returned to the browser. Settings are validated and written to the ignored, private `.env` file.
+
+
+### GitHub Codespaces: VM mode
+
+1. Open this fork in Codespaces and rebuild the dev container after changing `.devcontainer/devcontainer.json`.
+2. Wait for the Docker-in-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
+3. Create `.env` from `.env.example`, set a unique `WINDOWS_PASSWORD`, and save it.
+4. Run `./scripts/start.sh` in the Codespaces terminal. The script selects the Codespaces software-emulation override and binds the desktop viewer to the forwarded interface.
+5. Open forwarded port 8006 from the Ports panel, or use **Open Windows desktop** in the dashboard.
+
+The Codespaces devcontainer uses the Docker-in-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
