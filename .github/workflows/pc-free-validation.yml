@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feat/pc-free-control-center]
+    branches: [main, feat/pc-free-control-center, fix/startup-regressions-audit]
 
 jobs:
   validate:
@@ -19,12 +19,16 @@ jobs:
           python-version: "3.12"
 
       - name: Compile Python sources
-        run: python -m compileall -q control-center scripts
+        run: python -m compileall -q control-center
 
-      - name: Validate frontend and shell syntax
+      - name: Validate frontend and every shell script
         run: |
           node --check control-center/web/app.js
-          bash -n scripts/*.sh
+          while IFS= read -r -d '' script; do
+            echo "Checking $script"
+            bash -n "$script"
+          done < <(find scripts -type f -name '*.sh' -print0)
+          bash -n tests/test_start_script.sh
 
       - name: Validate devcontainer JSON
         run: python -m json.tool .devcontainer/devcontainer.json > /dev/null
@@ -32,11 +36,14 @@ jobs:
       - name: Run Control Center tests
         run: python -m unittest discover -s tests -v
 
+      - name: Run startup script smoke tests
+        run: bash tests/test_start_script.sh
+
       - name: Validate Docker Compose configurations
         env:
           WINDOWS_PASSWORD: CI-only-NotARealPassword-123
         run: |
-          printf 'WINDOWS_PASSWORD=%s\n' "$WINDOWS_PASSWORD" > .env
+          printf 'WINDOWS_PASSWORD=%s\\n' "$WINDOWS_PASSWORD" > .env
           docker compose -f docker-compose.yml config --quiet
           docker compose -f docker-compose.yml -f docker-compose.codespaces.yml config --quiet
           docker compose -f docker-compose.yml -f docker-compose.kvm.yml config --quiet
