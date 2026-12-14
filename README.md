@@ -141,10 +141,10 @@ Stopping or recreating the container does not remove the Windows data.
 | Windows 11 + Docker Desktop | Upstream-supported only when nested virtualization/KVM is available; software emulation is slower |
 | Windows 10 + Docker Desktop | Not supported by the upstream dockur/windows requirements |
 | macOS + Docker Desktop | Not listed as a supported KVM host by the upstream project |
-| GitHub Codespaces | Docker-in-Docker + software-emulation fallback configured; actual guest startup depends on Codespaces host permissions, TUN, and available resources |
+| GitHub Codespaces | Docker-from-Docker + software-emulation fallback configured; actual guest startup depends on Codespaces host permissions, TUN, and available resources |
 | Generic VPS/cloud VM | Only if the provider supports nested virtualization and exposes KVM |
 
-GitHub Codespaces is configured with Docker-in-Docker and a QEMU software-emulation fallback. It can run the dashboard and may run the Windows guest without KVM, but performance can be extremely slow. Codespaces does not guarantee nested Docker, the TUN device, sufficient RAM, or permission to run this workload. A 4-core / 16-GB Codespace is a practical starting point, not a guarantee. Usage can incur charges. For a reliable Windows desktop, use a Linux host with KVM.
+GitHub Codespaces is configured with Docker-from-Docker and a QEMU software-emulation fallback. It can run the dashboard and may run the Windows guest without KVM, but performance can be extremely slow. Codespaces does not guarantee nested Docker, the TUN device, sufficient RAM, or permission to run this workload. A 4-core / 16-GB Codespace is a practical starting point, not a guarantee. Usage can incur charges. For a reliable Windows desktop, use a Linux host with KVM.
 
 ## Documentation
 
@@ -190,7 +190,7 @@ On Windows, run `Start-Control-Center.ps1`.
 
 ### GitHub Codespaces
 
-Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith&ref=fix%2Fwindows10-codespaces). The included devcontainer installs Docker-in-Docker, forwards ports 8765 and 8006 privately, and starts the dashboard. Use the VM-mode steps below to start Windows 10 through software emulation when KVM is unavailable. Codespaces host restrictions and resource limits can still prevent the guest from booting; usage may incur charges.
+Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith). The included devcontainer provides the Codespaces host Docker socket through Docker-from-Docker, forwards ports 8765 and 8006 privately, and starts the dashboard. Use the VM-mode steps below to start Windows 10 through software emulation when KVM is unavailable. Codespaces host restrictions and resource limits can still prevent the guest from booting; usage may incur charges.
 
 The saved Windows password is never returned to the browser. Settings are validated and written to the ignored, private `.env` file.
 
@@ -198,9 +198,9 @@ The saved Windows password is never returned to the browser. Settings are valida
 ### GitHub Codespaces: VM mode
 
 1. Open this fork in Codespaces and rebuild the dev container after changing `.devcontainer/devcontainer.json`.
-2. Wait for the Docker-in-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
+2. Wait for the Docker-from-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
 3. Create `.env` from `.env.example`, set a unique `WINDOWS_PASSWORD`, and save it.
 4. Run `chmod +x scripts/*.sh && ./scripts/start.sh` in the Codespaces terminal. The script selects the Codespaces software-emulation override and binds the desktop viewer to the forwarded interface.
 5. Open forwarded port 8006 from the Ports panel, or use **Open Windows desktop** in the dashboard.
 
-The Codespaces devcontainer uses the Docker-in-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
+The Codespaces devcontainer uses the Docker-from-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
