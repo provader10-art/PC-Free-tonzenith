@@ -41,7 +41,7 @@ VALIDATORS = {
     "WINDOWS_DISK_SIZE": re.compile(r"^[1-9][0-9]{0,3}G$"),
     "WEB_BIND_ADDRESS": re.compile(r"^(127\.0\.0\.1|0\.0\.0\.0)$"),
     "WEB_PORT": re.compile(r"^[0-9]{2,5}$"),
-    "WINDOWS_PASSWORD": re.compile(r"^[^\r\n]{12,128}$"),
+    "WINDOWS_PASSWORD": re.compile(r"^[A-Za-z0-9!@#%^&*()_+=.,?-]{12,128}$"),
 }
 
 
@@ -100,11 +100,15 @@ def snapshot() -> dict:
         ps = compose(["ps", "--format", "json"], timeout=12)
         if ps.returncode == 0:
             rows = []
-            for line in ps.stdout.splitlines():
-                try:
-                    rows.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
+            try:
+                decoded = json.loads(ps.stdout)
+                rows = decoded if isinstance(decoded, list) else [decoded]
+            except json.JSONDecodeError:
+                for line in ps.stdout.splitlines():
+                    try:
+                        rows.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
             container = next((x for x in rows if x.get("Service") == "windows" or x.get("Name") == "pc-free-windows"), None)
             result["container"] = container
             state = str((container or {}).get("State", "")).lower()
