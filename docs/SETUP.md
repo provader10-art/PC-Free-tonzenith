@@ -91,7 +91,7 @@ If the device is missing, enable hardware virtualization in BIOS/UEFI and instal
 
 ### Windows
 
-The upstream container documents Docker Desktop on Windows 11 with nested virtualization enabled. This is not a standard Docker Desktop configuration on every machine. Confirm that Docker can expose KVM to the container before expecting the VM to start. See the upstream requirements before troubleshooting.
+The upstream container documents Docker Desktop on Windows 10 with nested virtualization enabled. This is not a standard Docker Desktop configuration on every machine. Confirm that Docker can expose KVM to the container before expecting the VM to start. See the upstream requirements before troubleshooting.
 
 Run `Start-PC-Free.ps1` from PowerShell to validate the Compose configuration and start the service once your Docker environment is ready.
 
@@ -147,3 +147,14 @@ On Windows, use `Start-Control-Center.ps1`.
 ### GitHub Codespaces development
 
 The repository includes `.devcontainer/devcontainer.json`. Open the fork in Codespaces and the Control Center starts on forwarded port 8765. Codespaces is intended for source editing and dashboard development. The Windows VM still requires a host with `/dev/kvm`; Codespaces does not guarantee that device or nested virtualization.
+
+
+### GitHub Codespaces: VM mode
+
+1. Open this fork in Codespaces and rebuild the dev container after changing `.devcontainer/devcontainer.json`.
+2. Wait for the Docker-in-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
+3. Create `.env` from `.env.example`, set a unique `WINDOWS_PASSWORD`, and save it.
+4. Run `./scripts/start.sh` in the Codespaces terminal. The script selects the Codespaces software-emulation override and binds the desktop viewer to the forwarded interface.
+5. Open forwarded port 8006 from the Ports panel, or use **Open Windows desktop** in the dashboard.
+
+The Codespaces devcontainer uses the Docker-in-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
