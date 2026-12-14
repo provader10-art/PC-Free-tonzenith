@@ -42,13 +42,11 @@ chmod +x scripts/*.sh
 ./scripts/start.sh
 ```
 
-Or use Docker Compose directly:
+The helper script detects `/dev/kvm` and enables hardware acceleration automatically. If KVM is unavailable, it selects QEMU software emulation, which is much slower. For manual Compose use on a KVM Linux host:
 
 ```bash
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.kvm.yml up -d
 ```
-
-On a Linux host with KVM, use the helper script (it detects KVM and enables acceleration). Without KVM, the base Compose file selects software emulation, which is much slower.
 
 On Windows PowerShell, after configuring Docker Desktop:
 
@@ -143,10 +141,10 @@ Stopping or recreating the container does not remove the Windows data.
 | Windows 11 + Docker Desktop | Upstream-supported only when nested virtualization/KVM is available; software emulation is slower |
 | Windows 10 + Docker Desktop | Not supported by the upstream dockur/windows requirements |
 | macOS + Docker Desktop | Not listed as a supported KVM host by the upstream project |
-| GitHub Codespaces | Not guaranteed; KVM/nested virtualization may be unavailable |
+| GitHub Codespaces | Docker-in-Docker + software-emulation fallback configured; actual guest startup depends on Codespaces host permissions, TUN, and available resources |
 | Generic VPS/cloud VM | Only if the provider supports nested virtualization and exposes KVM |
 
-GitHub Codespaces is not an unlimited free Windows host. Check current usage limits and pricing before attempting to run a VM there.
+GitHub Codespaces is configured with Docker-in-Docker and a QEMU software-emulation fallback. It can run the dashboard and may run the Windows guest without KVM, but performance can be extremely slow. Codespaces does not guarantee nested Docker, the TUN device, sufficient RAM, or permission to run this workload. A 4-core / 16-GB Codespace is a practical starting point, not a guarantee. Usage can incur charges. For a reliable Windows desktop, use a Linux host with KVM.
 
 ## Documentation
 
@@ -192,7 +190,7 @@ On Windows, run `Start-Control-Center.ps1`.
 
 ### GitHub Codespaces
 
-Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith). The included `.devcontainer/devcontainer.json` forwards port 8765 privately and starts the dashboard automatically. Codespaces is supported for editing and previewing the dashboard, but it is not a guaranteed Windows VM host because `/dev/kvm` may not be available. Codespaces usage may incur charges.
+Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith&ref=feat%2Fpc-free-control-center). The included devcontainer installs Docker-in-Docker, forwards ports 8765 and 8006 privately, and starts the dashboard. Use the VM-mode steps below to start Windows 10 through software emulation when KVM is unavailable. Codespaces host restrictions and resource limits can still prevent the guest from booting; usage may incur charges.
 
 The saved Windows password is never returned to the browser. Settings are validated and written to the ignored, private `.env` file.
 
