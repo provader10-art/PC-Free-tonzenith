@@ -56,6 +56,12 @@ On Windows PowerShell, after configuring Docker Desktop:
 .\Start-PC-Free.ps1
 ```
 
+Use `-UseKvm` only if your Docker host actually exposes `/dev/kvm` to containers:
+
+```powershell
+.\Start-PC-Free.ps1 -UseKvm
+```
+
 ### 4. Open your Windows desktop
 
 Go to **http://localhost:8006**.
@@ -72,9 +78,9 @@ Run these from the repository folder:
 
 | Action | Command |
 | --- | --- |
-| Start | `docker compose up -d` |
-| Stop and keep files | `docker compose stop` |
-| Restart | `docker compose restart` |
+| Start | `./scripts/start.sh` |
+| Stop and keep files | `./scripts/stop.sh` |
+| Restart | `./scripts/restart.sh` |
 | See status | `docker compose ps` |
 | Follow logs | `docker compose logs -f windows` |
 | Stop and remove container | `docker compose down` |
@@ -83,7 +89,9 @@ Linux helper scripts are also included:
 
 - `./scripts/start.sh` — checks Docker, configuration, and KVM before starting.
 - `./scripts/stop.sh` — stops the VM without deleting its data.
+- `./scripts/restart.sh` — restarts the VM without deleting its data.
 - `./scripts/status.sh` — shows container status and recent logs.
+- The helper scripts automatically enable KVM on Linux hosts where `/dev/kvm` is present; otherwise they use software emulation.
 
 ## Configure your VM
 
@@ -132,7 +140,8 @@ Stopping or recreating the container does not remove the Windows data.
 | Host | Status |
 | --- | --- |
 | Linux with working KVM | Recommended |
-| Windows 11 + Docker Desktop | Requires nested virtualization and KVM access; not guaranteed on every machine |
+| Windows 11 + Docker Desktop | Upstream-supported only when nested virtualization/KVM is available; software emulation is slower |
+| Windows 10 + Docker Desktop | Not supported by the upstream dockur/windows requirements |
 | macOS + Docker Desktop | Not listed as a supported KVM host by the upstream project |
 | GitHub Codespaces | Not guaranteed; KVM/nested virtualization may be unavailable |
 | Generic VPS/cloud VM | Only if the provider supports nested virtualization and exposes KVM |
