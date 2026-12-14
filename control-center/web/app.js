@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 let currentSettings = {};
 let toastTimer;
+let settingsInitialized = false;
 
 function toast(message, error = false) {
   const el = $("toast");
@@ -47,11 +48,13 @@ function renderStatus(data) {
   $("fullLogs").textContent = logs;
   $("openDesktop").disabled = false;
   $("openDesktop").onclick = () => window.open("http://" + (currentSettings.WEB_BIND_ADDRESS === "0.0.0.0" ? location.hostname : "localhost") + ":" + (currentSettings.WEB_PORT || "8006"), "_blank", "noopener");
-  fillSettings(currentSettings);
+  if (!settingsInitialized || !$("settingsForm").dataset.edited) fillSettings(currentSettings);
 }
 
 function fillSettings(settings) {
   const form = $("settingsForm");
+  settingsInitialized = true;
+  form.dataset.edited = "";
   for (const [key, value] of Object.entries(settings)) {
     const field = form.elements.namedItem(key);
     if (field && key !== "WINDOWS_PASSWORD") field.value = value;
@@ -88,6 +91,8 @@ document.querySelectorAll("[data-go]").forEach(button => button.addEventListener
 document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click", () => performAction(button.dataset.action)));
 $("refreshBtn").addEventListener("click", refresh);
 $("logsRefresh").addEventListener("click", refresh);
+$("settingsForm").addEventListener("input", () => { $("settingsForm").dataset.edited = "true"; });
+$("settingsForm").addEventListener("change", () => { $("settingsForm").dataset.edited = "true"; });
 $("settingsForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -99,6 +104,7 @@ $("settingsForm").addEventListener("submit", async event => {
     const result = await api("/api/settings", {method:"POST",body:JSON.stringify(payload)});
     message.textContent = result.message;
     toast("Configuration saved successfully.");
+    $("settingsForm").dataset.edited = "";
     await refresh();
   } catch (error) {
     message.textContent = error.message;
