@@ -47,15 +47,14 @@ VALIDATORS = {
 
 def read_env() -> dict[str, str]:
     values = dict(DEFAULTS)
-    if not ENV_FILE.exists():
-        return values
-    for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        if key in ALLOWED:
-            values[key] = value.strip().strip('"').strip("'")
+    if ENV_FILE.exists():
+        for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            if key in ALLOWED:
+                values[key] = value.strip().strip('"').strip("'")
     if os.environ.get("CODESPACES", "").lower() == "true":
         values["WEB_BIND_ADDRESS"] = "0.0.0.0"
     return values
