@@ -144,7 +144,7 @@ Stopping or recreating the container does not remove the Windows data.
 | GitHub Codespaces | Docker-from-Docker + software-emulation fallback configured; actual guest startup depends on Codespaces host permissions, TUN, and available resources |
 | Generic VPS/cloud VM | Only if the provider supports nested virtualization and exposes KVM |
 
-GitHub Codespaces is configured with Docker-from-Docker and a QEMU software-emulation fallback. It can run the dashboard and may run the Windows guest without KVM, but performance can be extremely slow. Codespaces does not guarantee nested Docker, the TUN device, sufficient RAM, or permission to run this workload. A 4-core / 16-GB Codespace is a practical starting point, not a guarantee. Usage can incur charges. For a reliable Windows desktop, use a Linux host with KVM.
+GitHub Codespaces is configured with Docker-from-Docker and a QEMU software-emulation fallback. It can run the dashboard and may run the Windows guest without KVM, but performance can be extremely slow. Codespaces does not guarantee Docker socket access, the TUN device, sufficient RAM, or permission to run this workload. A 4-core / 16-GB Codespace is a practical starting point, not a guarantee. Usage can incur charges. For a reliable Windows desktop, use a Linux host with KVM.
 
 ## Documentation
 
