@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101321">
+  <meta name="description" content="Local PC-Free VM control center">
+  <title>Control Center · PC-Free</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="PC-Free Control Center"><span class="brand-mark">P</span><span>PC-Free<small>CONTROL CENTER</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
+      <button class="nav-item" data-view="settings"><span>⚙</span> VM Settings</button>
+      <button class="nav-item" data-view="activity"><span>▤</span> Activity & Logs</button>
+      <div class="sidebar-bottom">
+        <div class="host-card"><span class="pulse" id="hostPulse"></span><div><b id="hostLabel">Checking host</b><small id="hostSub">Connecting to Docker</small></div></div>
+        <a class="side-link" href="https://github.com/provader10-art/PC-Free-tonzenith" target="_blank" rel="noreferrer">GitHub repository ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow">YOUR PRIVATE VM WORKSPACE</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="live-pill"><i></i> LOCAL SESSION</span><button class="icon-button" id="refreshBtn" title="Refresh status" aria-label="Refresh status">↻</button></div></header>
+
+      <section class="view active" id="view-overview">
+        <div class="welcome"><div><div class="eyebrow">PC-FREE / DASHBOARD</div><h2>Your desktop,<br><em>under control.</em></h2><p>Manage your Windows environment, review its health, and jump straight into your browser desktop.</p><div class="welcome-actions"><button class="primary" id="openDesktop">Open Windows desktop <span>↗</span></button><button class="secondary" data-go="settings">Configure VM</button></div></div><div class="orb-wrap"><div class="orb"><div class="orb-core">PF</div><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span></div><div class="orb-caption">SELF-HOSTED WINDOWS</div></div></div>
+
+        <div class="section-heading"><div><h3>Environment overview</h3><p>Live information from your Docker host</p></div><span class="updated" id="lastUpdated">Waiting for first sync</span></div>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>VM STATUS</span><span class="metric-icon">◉</span></div><div class="metric-value" id="vmStatus">Checking…</div><div class="metric-foot" id="vmDetail">Reading container state</div></article>
+          <article class="metric-card"><div class="metric-top"><span>HOST VIRTUALIZATION</span><span class="metric-icon">⌘</span></div><div class="metric-value" id="kvmStatus">Checking…</div><div class="metric-foot" id="kvmDetail">KVM device availability</div></article>
+          <article class="metric-card"><div class="metric-top"><span>DOCKER ENGINE</span><span class="metric-icon">▣</span></div><div class="metric-value" id="dockerStatus">Checking…</div><div class="metric-foot" id="dockerDetail">Compose connectivity</div></article>
+          <article class="metric-card"><div class="metric-top"><span>MEMORY ALLOCATION</span><span class="metric-icon">◫</span></div><div class="metric-value" id="ramStatus">—</div><div class="metric-foot">Configured guest memory</div></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel control-panel"><div class="panel-heading"><div><h3>Quick controls</h3><p>Manage the Windows container</p></div><span class="panel-dots">•••</span></div><div class="control-row"><div class="control-symbol start">▶</div><div class="control-copy"><b>Start environment</b><small>Boot your Windows virtual machine</small></div><button class="action-button" data-action="start">Start</button></div><div class="control-row"><div class="control-symbol restart">↻</div><div class="control-copy"><b>Restart environment</b><small>Restart without deleting VM data</small></div><button class="action-button" data-action="restart">Restart</button></div><div class="control-row"><div class="control-symbol stop">■</div><div class="control-copy"><b>Stop environment</b><small>Keep your files and shut down</small></div><button class="action-button subtle" data-action="stop">Stop</button></div><div class="notice">Controls run Docker Compose on this host. Stopping the VM does not erase its disk.</div></article>
+          <article class="panel profile-panel"><div class="panel-heading"><div><h3>Machine profile</h3><p>Your current VM configuration</p></div><button class="text-button" data-go="settings">Edit settings ↗</button></div><div class="profile-row"><span>Windows version</span><b id="profileVersion">—</b></div><div class="profile-row"><span>Processor cores</span><b id="profileCpu">—</b></div><div class="profile-row"><span>Virtual disk</span><b id="profileDisk">—</b></div><div class="profile-row"><span>Desktop port</span><b id="profilePort">—</b></div><div class="profile-row"><span>VM username</span><b id="profileUser">—</b></div><div class="profile-footer"><span class="secure-dot"></span> Password stays on this host</div></article>
+        </div>
+        <div class="bottom-grid"><article class="panel log-preview"><div class="panel-heading"><div><h3>Recent activity</h3><p>Latest container output</p></div><button class="text-button" data-go="activity">View all logs ↗</button></div><pre id="logPreview">Waiting for Docker logs…</pre></article><article class="panel workspace-panel"><div class="panel-heading"><div><h3>Developer workspace</h3><p>Continue working on your fork</p></div><span class="workspace-icon">⌘</span></div><p>Open this project in a cloud development environment. Codespaces is useful for editing and testing the dashboard; Windows VM runtime still depends on host KVM support.</p><a class="workspace-link" href="https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith" target="_blank" rel="noreferrer">Open in GitHub Codespaces <span>↗</span></a><a class="muted-link" href="https://github.com/provader10-art/PC-Free-tonzenith" target="_blank" rel="noreferrer">Browse source on GitHub</a></article></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-intro"><div class="eyebrow">CONFIGURATION</div><h2>Fine-tune your <em>machine.</em></h2><p>Changes are saved to your private <code>.env</code> file. The Windows container must be recreated to apply configuration changes.</p></div>
+        <form id="settingsForm" class="settings-layout">
+          <article class="panel settings-card"><div class="panel-heading"><div><h3>Windows environment</h3><p>Guest operating system and account</p></div></div><label>Windows version<select name="WINDOWS_VERSION"><option value="11">Windows 11</option><option value="10">Windows 10</option></select></label><label>Language<input name="WINDOWS_LANGUAGE" maxlength="32" required></label><label>Windows username<input name="WINDOWS_USERNAME" maxlength="32" required></label><label>Windows password<input name="WINDOWS_PASSWORD" type="password" minlength="12" maxlength="128" placeholder="Leave blank to keep current password"><small>Use at least 12 characters. The existing password is never displayed.</small></label></article>
+          <article class="panel settings-card"><div class="panel-heading"><div><h3>Resource allocation</h3><p>Resources assigned to the Windows guest</p></div></div><label>Memory allocation<select name="WINDOWS_RAM"><option>2G</option><option>3G</option><option>4G</option><option>6G</option><option>8G</option><option>12G</option><option>16G</option></select></label><label>Virtual CPU cores<input name="WINDOWS_CPU_CORES" type="number" min="1" max="64" required></label><label>Virtual disk capacity<input name="WINDOWS_DISK_SIZE" placeholder="64G" required></label><div class="inline-tip">Resource limits depend on the physical host. Leave enough memory and CPU for the host operating system.</div></article>
+          <article class="panel settings-card"><div class="panel-heading"><div><h3>Browser connection</h3><p>Local web viewer network settings</p></div></div><label>Web viewer port<input name="WEB_PORT" type="number" min="1024" max="65535" required></label><label>Bind address<select name="WEB_BIND_ADDRESS"><option value="127.0.0.1">127.0.0.1 · Local only (recommended)</option><option value="0.0.0.0">0.0.0.0 · All interfaces</option></select><small>Only use all interfaces behind a trusted, authenticated private network.</small></label><div class="inline-tip">The dashboard itself listens on localhost by default, separately from the Windows viewer.</div></article>
+          <div class="form-actions"><span id="settingsMessage" role="status"></span><button class="primary" type="submit">Save configuration <span>→</span></button></div>
+        </form>
+      </section>
+
+      <section class="view" id="view-activity">
+        <div class="page-intro"><div class="eyebrow">SYSTEM OUTPUT</div><h2>Activity & <em>logs.</em></h2><p>Recent output from the Windows container, fetched directly from Docker Compose.</p></div>
+        <article class="panel full-log"><div class="panel-heading"><div><h3>Container logs</h3><p>Last 35 lines · refresh to fetch the latest output</p></div><button class="secondary small" id="logsRefresh">Refresh logs</button></div><pre id="fullLogs">Waiting for Docker logs…</pre></article>
+      </section>
+      <footer>PC-Free Control Center <span>·</span> Local-first management <span>·</span> <a href="https://github.com/provader10-art/PC-Free-tonzenith" target="_blank" rel="noreferrer">Source</a></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
