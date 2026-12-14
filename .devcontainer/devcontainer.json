@@ -1,6 +1,12 @@
 {
-  "name": "PC-Free Control Center",
+  "name": "PC-Free Control Center + Docker",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": true,
+      "dockerDashComposeVersion": "latest"
+    }
+  },
   "forwardPorts": [8765, 8006],
   "portsAttributes": {
     "8765": {
@@ -14,6 +20,6 @@
       "visibility": "private"
     }
   },
-  "postCreateCommand": "python3 --version",
-  "postStartCommand": "nohup env PCFREE_CONTROL_HOST=0.0.0.0 PCFREE_CONTROL_PORT=8765 python3 control-center/server.py > /tmp/pc-free-control-center.log 2>&1 &"
+  "postCreateCommand": "python3 --version && docker --version && docker compose version",
+  "postStartCommand": "nohup env PCFREE_CONTROL_HOST=0.0.0.0 PCFREE_CONTROL_PORT=8765 CODESPACES=true python3 control-center/server.py > /tmp/pc-free-control-center.log 2>&1 &"
 }
