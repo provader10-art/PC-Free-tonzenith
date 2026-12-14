@@ -1,0 +1,27 @@
+name: pc-free
+
+services:
+  windows:
+    image: dockurr/windows:latest
+    container_name: pc-free-windows
+    environment:
+      VERSION: "${WINDOWS_VERSION:-11}"
+      LANGUAGE: "${WINDOWS_LANGUAGE:-English}"
+      USERNAME: "${WINDOWS_USERNAME:-PCFree}"
+      PASSWORD: "${WINDOWS_PASSWORD:?Set WINDOWS_PASSWORD in .env before starting}"
+      RAM_SIZE: "${WINDOWS_RAM:-4G}"
+      CPU_CORES: "${WINDOWS_CPU_CORES:-2}"
+      DISK_SIZE: "${WINDOWS_DISK_SIZE:-64G}"
+      WEB: "Y"
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8006}:8006"
+    volumes:
+      - ./data/windows:/storage
+      - ./data/shared:/shared
+    restart: unless-stopped
+    stop_grace_period: 2m
