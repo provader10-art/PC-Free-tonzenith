@@ -1,5 +1,5 @@
-# GitHub Codespaces fallback: Docker-in-Docker plus QEMU software emulation.
-# Codespaces does not guarantee /dev/kvm or nested virtualization.
+# GitHub Codespaces uses the host Docker socket via docker-from-docker.
+# KVM is not assumed; the guest uses QEMU software emulation when permitted.
 services:
   windows:
     environment:

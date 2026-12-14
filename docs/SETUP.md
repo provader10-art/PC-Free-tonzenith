@@ -101,7 +101,7 @@ The upstream container does not list macOS as a supported host for KVM accelerat
 
 ### GitHub Codespaces and free cloud hosting
 
-The Codespaces devcontainer installs Docker-in-Docker and selects `KVM=N` when starting the VM, so QEMU can attempt software emulation without `/dev/kvm`. This can be extremely slow. Codespaces still does not guarantee nested Docker, `/dev/net/tun`, sufficient RAM, or permission to run a nested VM. Start with a larger machine if available; even 4 cores and 16 GB RAM is not a guarantee. Codespaces usage may incur charges. This project is self-hosted software, not a free hosted Windows service.
+The Codespaces devcontainer uses Docker-from-Docker and the Codespaces host Docker socket and selects `KVM=N` when starting the VM, so QEMU can attempt software emulation without `/dev/kvm`. This can be extremely slow. Codespaces still does not guarantee Docker socket access, `/dev/net/tun`, sufficient RAM, or permission to run a nested VM. Start with a larger machine if available; even 4 cores and 16 GB RAM is not a guarantee. Codespaces usage may incur charges. This project is self-hosted software, not a free hosted Windows service.
 
 ## Network and security
 
@@ -146,15 +146,15 @@ On Windows, use `Start-Control-Center.ps1`.
 
 ### GitHub Codespaces dashboard
 
-The repository's devcontainer installs Docker-in-Docker and starts the Control Center on forwarded port 8765. It also forwards the Windows viewer on port 8006. Follow the **GitHub Codespaces: VM mode** steps below to attempt a Windows guest boot using QEMU software emulation when KVM is unavailable.
+The repository's devcontainer uses Docker-from-Docker and the Codespaces host Docker socket and starts the Control Center on forwarded port 8765. It also forwards the Windows viewer on port 8006. Follow the **GitHub Codespaces: VM mode** steps below to attempt a Windows guest boot using QEMU software emulation when KVM is unavailable.
 
 
 ### GitHub Codespaces: VM mode
 
 1. Open this fork in Codespaces and rebuild the dev container after changing `.devcontainer/devcontainer.json`.
-2. Wait for the Docker-in-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
+2. Wait for the Docker-from-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
 3. Create `.env` from `.env.example`, set a unique `WINDOWS_PASSWORD`, and save it.
 4. Run `chmod +x scripts/*.sh && ./scripts/start.sh` in the Codespaces terminal. The script selects the Codespaces software-emulation override and binds the desktop viewer to the forwarded interface.
 5. Open forwarded port 8006 from the Ports panel, or use **Open Windows desktop** in the dashboard.
 
-The Codespaces devcontainer uses the Docker-in-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
+The Codespaces devcontainer uses the Docker-from-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
