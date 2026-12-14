@@ -115,7 +115,7 @@ def snapshot() -> dict:
         "message": "",
     }
     if not docker:
-        result["message"] = "Docker daemon is unavailable. In Codespaces, rebuild the dev container and check the Docker-in-Docker feature."
+        result["message"] = "Docker daemon is unavailable. In Codespaces, rebuild the dev container and check the Docker-from-Docker feature."
         return result
     if mode != "kvm":
         result["message"] = "Software emulation is selected. The dashboard and VM controls are available, but Windows performance will be significantly slower without KVM."
@@ -294,7 +294,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if action == "start":
             if not docker_available():
-                self.send_json(503, {"error": "Docker daemon is not reachable. Check the Codespaces Docker-in-Docker setup or start Docker Desktop."})
+                self.send_json(503, {"error": "Docker daemon is not reachable. Check the Codespaces Codespaces Docker socket setup or start Docker Desktop."})
                 return
             if not ENV_FILE.exists():
                 self.send_json(400, {"error": "Create your .env settings first."})
