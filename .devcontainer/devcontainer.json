@@ -21,5 +21,5 @@
     }
   },
   "postCreateCommand": "python3 --version && docker --version && docker compose version",
-  "postStartCommand": "nohup env PCFREE_CONTROL_HOST=0.0.0.0 PCFREE_CONTROL_PORT=8765 CODESPACES=true python3 control-center/server.py > /tmp/pc-free-control-center.log 2>&1 &"
+  "postStartCommand": "bash scripts/codespaces-start.sh"
 }
