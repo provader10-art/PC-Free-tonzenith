@@ -165,3 +165,22 @@ If you still need help, open an issue in [this fork](https://github.com/provader
 This fork builds on the original [PC-Free project by JephersonRD](https://github.com/jephersonRD/PC-Free) and the [dockur/windows](https://github.com/dockur/windows) container. Review the upstream repositories for their respective licenses and attribution requirements before redistributing modified copies.
 
 The original repository metadata does not declare a license file in this fork. Do not assume that the upstream website's badges alone grant rights to redistribute every asset or file.
+
+
+## PC-Free Control Center
+
+Launch the local dashboard from the repository root:
+
+```bash
+python3 control-center/server.py
+```
+
+Open **http://localhost:8765**. It uses only Python's standard library and provides VM status, Docker/KVM checks, configuration editing, start/stop/restart controls, and recent logs. Keep it on localhost and do not expose it to an untrusted network.
+
+On Windows, run `Start-Control-Center.ps1`.
+
+### GitHub Codespaces
+
+Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith). The included `.devcontainer/devcontainer.json` forwards port 8765 privately and starts the dashboard automatically. Codespaces is supported for editing and previewing the dashboard, but it is not a guaranteed Windows VM host because `/dev/kvm` may not be available. Codespaces usage may incur charges.
+
+The saved Windows password is never returned to the browser. Settings are validated and written to the ignored, private `.env` file.
