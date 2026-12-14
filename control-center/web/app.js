@@ -29,8 +29,9 @@ function renderStatus(data) {
   const running = data.status === "running";
   setText("vmStatus", ({running:"Running",stopped:"Stopped",not_created:"Not created",unavailable:"Unavailable"})[data.status] || "Unknown");
   setText("vmDetail", data.container?.Status || data.message || "Container state from Docker Compose");
-  setText("kvmStatus", data.kvmAvailable ? "Available" : "Not found");
-  setText("kvmDetail", data.kvmAvailable ? "/dev/kvm is exposed" : "Required to start the Windows VM");
+  const accelerated = data.runtimeMode === "kvm";
+  setText("kvmStatus", accelerated ? "Accelerated" : "Software mode");
+  setText("kvmDetail", accelerated ? "/dev/kvm hardware acceleration" : "QEMU software emulation · slower performance");
   setText("dockerStatus", data.dockerAvailable ? "Connected" : "Offline");
   setText("dockerDetail", data.dockerAvailable ? "Docker CLI detected" : "Install or start Docker");
   setText("ramStatus", currentSettings.WINDOWS_RAM || "—");
@@ -39,15 +40,18 @@ function renderStatus(data) {
   setText("profileDisk", currentSettings.WINDOWS_DISK_SIZE || "—");
   setText("profilePort", ":" + (currentSettings.WEB_PORT || "8006"));
   setText("profileUser", currentSettings.WINDOWS_USERNAME || "—");
-  setText("hostLabel", data.dockerAvailable ? (data.kvmAvailable ? "Host ready" : "Host limited") : "Docker unavailable");
-  setText("hostSub", data.kvmAvailable ? "Docker + KVM detected" : "Dashboard can still be used");
-  $("hostPulse").className = "pulse " + (data.dockerAvailable && data.kvmAvailable ? "good" : "bad");
+  setText("hostLabel", data.dockerAvailable ? (accelerated ? "Host ready" : "Software mode") : "Docker unavailable");
+  setText("hostSub", data.dockerAvailable ? (accelerated ? "Docker + KVM detected" : "Docker connected · no KVM") : "Check Docker daemon");
+  $("hostPulse").className = "pulse " + (data.dockerAvailable ? "good" : "bad");
   $("lastUpdated").textContent = "Synced " + new Date().toLocaleTimeString();
   const logs = data.logs || data.message || "No container logs are available yet.";
   $("logPreview").textContent = logs.slice(-2600);
   $("fullLogs").textContent = logs;
   $("openDesktop").disabled = false;
-  $("openDesktop").onclick = () => window.open("http://" + (currentSettings.WEB_BIND_ADDRESS === "0.0.0.0" ? location.hostname : "localhost") + ":" + (currentSettings.WEB_PORT || "8006"), "_blank", "noopener");
+  $("openDesktop").onclick = () => {
+    const remoteHost = data.runtimeMode === "codespaces-software" || currentSettings.WEB_BIND_ADDRESS === "0.0.0.0";
+    window.open("http://" + (remoteHost ? location.hostname : "localhost") + ":" + (currentSettings.WEB_PORT || "8006"), "_blank", "noopener");
+  };
   if (!settingsInitialized || !$("settingsForm").dataset.edited) fillSettings(currentSettings);
 }
 
