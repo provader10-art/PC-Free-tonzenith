@@ -200,7 +200,7 @@ The saved Windows password is never returned to the browser. Settings are valida
 1. Open this fork in Codespaces and rebuild the dev container after changing `.devcontainer/devcontainer.json`.
 2. Wait for the Docker-in-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
 3. Create `.env` from `.env.example`, set a unique `WINDOWS_PASSWORD`, and save it.
-4. Run `./scripts/start.sh` in the Codespaces terminal. The script selects the Codespaces software-emulation override and binds the desktop viewer to the forwarded interface.
+4. Run `chmod +x scripts/*.sh && ./scripts/start.sh` in the Codespaces terminal. The script selects the Codespaces software-emulation override and binds the desktop viewer to the forwarded interface.
 5. Open forwarded port 8006 from the Ports panel, or use **Open Windows desktop** in the dashboard.
 
 The Codespaces devcontainer uses the Docker-in-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
