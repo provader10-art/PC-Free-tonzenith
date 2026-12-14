@@ -1,0 +1,8 @@
+# Optional Linux host override for hardware-accelerated KVM.
+# Helper scripts include this file automatically when /dev/kvm is available.
+services:
+  windows:
+    environment:
+      KVM: "Y"
+    devices:
+      - /dev/kvm:/dev/kvm

@@ -1,0 +1,42 @@
+name: PC-Free validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/pc-free-control-center]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python sources
+        run: python -m compileall -q control-center scripts
+
+      - name: Validate frontend and shell syntax
+        run: |
+          node --check control-center/web/app.js
+          bash -n scripts/*.sh
+
+      - name: Validate devcontainer JSON
+        run: python -m json.tool .devcontainer/devcontainer.json > /dev/null
+
+      - name: Run Control Center tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate Docker Compose configurations
+        env:
+          WINDOWS_PASSWORD: CI-only-NotARealPassword-123
+        run: |
+          printf 'WINDOWS_PASSWORD=%s\n' "$WINDOWS_PASSWORD" > .env
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.codespaces.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.kvm.yml config --quiet

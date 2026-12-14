@@ -5,7 +5,7 @@ services:
     image: dockurr/windows:latest
     container_name: pc-free-windows
     environment:
-      VERSION: "${WINDOWS_VERSION:-11}"
+      VERSION: "${WINDOWS_VERSION:-10}"
       LANGUAGE: "${WINDOWS_LANGUAGE:-English}"
       USERNAME: "${WINDOWS_USERNAME:-PCFree}"
       PASSWORD: "${WINDOWS_PASSWORD:?Set WINDOWS_PASSWORD in .env before starting}"
@@ -13,8 +13,8 @@ services:
       CPU_CORES: "${WINDOWS_CPU_CORES:-2}"
       DISK_SIZE: "${WINDOWS_DISK_SIZE:-64G}"
       WEB: "Y"
+      KVM: "${PCFREE_KVM:-N}"
     devices:
-      - /dev/kvm
       - /dev/net/tun
     cap_add:
       - NET_ADMIN

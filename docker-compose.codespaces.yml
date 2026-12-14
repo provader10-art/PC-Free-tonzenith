@@ -1,0 +1,6 @@
+# GitHub Codespaces fallback: Docker-in-Docker plus QEMU software emulation.
+# Codespaces does not guarantee /dev/kvm or nested virtualization.
+services:
+  windows:
+    environment:
+      KVM: "N"

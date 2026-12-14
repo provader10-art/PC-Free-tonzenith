@@ -4,10 +4,12 @@ PC-Free runs a Windows virtual machine using Docker and the [dockur/windows](htt
 
 ## Before you start
 
-The supported setup requires:
+Recommended for good performance:
 
 - A Linux host with Intel VT-x or AMD-V virtualization enabled.
 - KVM available on the host at `/dev/kvm`.
+
+Without KVM, PC-Free can select QEMU software emulation, but Windows performance is substantially slower.
 - Docker Engine and the Docker Compose v2 plugin.
 - At least 2 GB of available host RAM; 8 GB or more is recommended for a usable Windows desktop.
 - At least 32 GB of free disk space. The default virtual disk is 64 GB and grows as needed.
@@ -47,13 +49,11 @@ Run these commands from the repository directory:
 
 | Task | Command |
 | --- | --- |
-| Start | `docker compose up -d` |
-| Stop (keep data) | `docker compose stop` |
-| Start helper | `./scripts/start.sh` |
-| Stop helper | `./scripts/stop.sh` |
-| Status | `docker compose ps` |
-| Follow logs | `docker compose logs -f windows` |
-| Recent logs | `./scripts/status.sh` |
+| Start (auto-detect KVM/Codespaces) | `./scripts/start.sh` |
+| Stop (keep data) | `./scripts/stop.sh` |
+| Restart (keep data) | `./scripts/restart.sh` |
+| Status + recent logs | `./scripts/status.sh` |
+| Follow logs (KVM Linux) | `docker compose -f docker-compose.yml -f docker-compose.kvm.yml logs -f windows` |
 
 To remove the container but keep the VM files, run `docker compose down`.
 
@@ -61,11 +61,11 @@ To remove the container but keep the VM files, run `docker compose down`.
 
 ## Configuration
 
-Edit `.env`, then recreate the container with `docker compose up -d --force-recreate`.
+Edit `.env`, then rerun `./scripts/start.sh` to use the host-aware Compose configuration. On Linux with KVM, the helper adds the KVM override automatically.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `WINDOWS_VERSION` | `11` | Windows version requested from the image (for example, `10` or `11`) |
+| `WINDOWS_VERSION` | `10` | Guest edition: `10`, `10l`, `10e`, `11`, `11l`, or `11e` |
 | `WINDOWS_LANGUAGE` | `English` | Windows installation language |
 | `WINDOWS_USERNAME` | `PCFree` | Windows account name |
 | `WINDOWS_PASSWORD` | Set by you | Windows account password |
@@ -91,7 +91,7 @@ If the device is missing, enable hardware virtualization in BIOS/UEFI and instal
 
 ### Windows
 
-The upstream container documents Docker Desktop on Windows 11 with nested virtualization enabled. This is not a standard Docker Desktop configuration on every machine. Confirm that Docker can expose KVM to the container before expecting the VM to start. See the upstream requirements before troubleshooting.
+The upstream project lists Docker Desktop on Windows 11 with nested virtualization enabled as a supported option. Docker Desktop on Windows 10 is not listed as supported. The launcher uses software emulation unless you explicitly pass `-UseKvm` and the Docker host truly exposes `/dev/kvm`. See upstream requirements before troubleshooting.
 
 Run `Start-PC-Free.ps1` from PowerShell to validate the Compose configuration and start the service once your Docker environment is ready.
 
@@ -101,12 +101,12 @@ The upstream container does not list macOS as a supported host for KVM accelerat
 
 ### GitHub Codespaces and free cloud hosting
 
-Do not assume a Codespace can run this VM: Codespaces does not guarantee that nested virtualization or `/dev/kvm` is available. Codespaces also has usage quotas and may incur charges after included usage. This project is self-hosted software, not a free hosted Windows service.
+The Codespaces devcontainer installs Docker-in-Docker and selects `KVM=N` when starting the VM, so QEMU can attempt software emulation without `/dev/kvm`. This can be extremely slow. Codespaces still does not guarantee nested Docker, `/dev/net/tun`, sufficient RAM, or permission to run a nested VM. Start with a larger machine if available; even 4 cores and 16 GB RAM is not a guarantee. Codespaces usage may incur charges. This project is self-hosted software, not a free hosted Windows service.
 
 ## Network and security
 
-- The web viewer is bound to `127.0.0.1` by default so it is only reachable from the Docker host.
-- Do not change `WEB_BIND_ADDRESS` to `0.0.0.0` or expose port 8006 publicly unless you have put an authenticated private access layer in front of it.
+- The web viewer is bound to `127.0.0.1` by default on local hosts. In Codespaces, the Control Center forces `0.0.0.0` so the private forwarded port can reach it.
+- Keep Codespaces port 8006 private. Do not make the viewer public or expose it on an untrusted network.
 - Do not publish RDP (3389) to the public internet.
 - Use a unique Windows password and keep `.env` private.
 - Treat files in `data/windows` as sensitive personal data.
@@ -144,6 +144,17 @@ Open http://localhost:8765. The dashboard uses Python's standard library and pro
 
 On Windows, use `Start-Control-Center.ps1`.
 
-### GitHub Codespaces development
+### GitHub Codespaces dashboard
 
-The repository includes `.devcontainer/devcontainer.json`. Open the fork in Codespaces and the Control Center starts on forwarded port 8765. Codespaces is intended for source editing and dashboard development. The Windows VM still requires a host with `/dev/kvm`; Codespaces does not guarantee that device or nested virtualization.
+The repository's devcontainer installs Docker-in-Docker and starts the Control Center on forwarded port 8765. It also forwards the Windows viewer on port 8006. Follow the **GitHub Codespaces: VM mode** steps below to attempt a Windows guest boot using QEMU software emulation when KVM is unavailable.
+
+
+### GitHub Codespaces: VM mode
+
+1. Open this fork in Codespaces and rebuild the dev container after changing `.devcontainer/devcontainer.json`.
+2. Wait for the Docker-in-Docker feature and dashboard to initialize. The dashboard appears on forwarded port 8765.
+3. Create `.env` from `.env.example`, set a unique `WINDOWS_PASSWORD`, and save it.
+4. Run `chmod +x scripts/*.sh && ./scripts/start.sh` in the Codespaces terminal. The script selects the Codespaces software-emulation override and binds the desktop viewer to the forwarded interface.
+5. Open forwarded port 8006 from the Ports panel, or use **Open Windows desktop** in the dashboard.
+
+The Codespaces devcontainer uses the Docker-in-Docker feature. Its VM fallback sets `KVM=N`; this asks the upstream QEMU-based image to run without hardware acceleration. It is not equivalent to KVM and may be too slow for practical use. If the Codespaces host does not permit nested Docker, provide `/dev/net/tun`, or allocate sufficient memory, the guest will not start. The project cannot override those host restrictions.
