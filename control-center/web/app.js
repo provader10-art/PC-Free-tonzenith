@@ -35,7 +35,8 @@ function renderStatus(data) {
   setText("dockerStatus", data.dockerAvailable ? "Connected" : "Offline");
   setText("dockerDetail", data.dockerAvailable ? "Docker CLI detected" : "Install or start Docker");
   setText("ramStatus", currentSettings.WINDOWS_RAM || "—");
-  setText("profileVersion", "Windows " + (currentSettings.WINDOWS_VERSION || "—"));
+  const windowsNames = {"10":"Windows 10 Pro","10l":"Windows 10 LTSC","10e":"Windows 10 Enterprise","11":"Windows 11 Pro","11l":"Windows 11 LTSC","11e":"Windows 11 Enterprise"};
+  setText("profileVersion", windowsNames[currentSettings.WINDOWS_VERSION] || "Windows " + (currentSettings.WINDOWS_VERSION || "—"));
   setText("profileCpu", (currentSettings.WINDOWS_CPU_CORES || "—") + " cores");
   setText("profileDisk", currentSettings.WINDOWS_DISK_SIZE || "—");
   setText("profilePort", ":" + (currentSettings.WEB_PORT || "8006"));
