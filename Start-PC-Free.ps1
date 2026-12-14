@@ -1,3 +1,6 @@
+param(
+    [switch]$UseKvm
+)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
 
@@ -21,14 +24,18 @@ if ((Get-Content ".env" | Where-Object { $_ -match '^WINDOWS_PASSWORD=ChangeThis
     throw "Change the example WINDOWS_PASSWORD in .env before starting."
 }
 
+$composeArgs = @("-f", "docker-compose.yml")
+if ($UseKvm) {
+    $composeArgs += @("-f", "docker-compose.kvm.yml")
+} else {
+    Write-Host "Using QEMU software emulation. This is slower than KVM." -ForegroundColor Yellow
+}
 New-Item -ItemType Directory -Force -Path "data/windows", "data/shared" | Out-Null
-# Docker Desktop on Windows does not generally expose /dev/kvm to Linux containers.
-# Use the portable software-emulation configuration; a Linux KVM host is recommended.
-docker compose config --quiet
+docker compose @composeArgs config --quiet
 if ($LASTEXITCODE -ne 0) { throw "Docker Compose configuration is invalid." }
-docker compose up -d
+docker compose @composeArgs up -d
 if ($LASTEXITCODE -ne 0) { throw "PC-Free failed to start. Run: docker compose logs windows" }
-docker compose ps
+docker compose @composeArgs ps
 Write-Host ""
 Write-Host "Open http://localhost:8006 when Windows finishes installing."
-Write-Host "Note: without KVM acceleration, software emulation is significantly slower." -ForegroundColor Yellow
+if ($UseKvm) { Write-Host "KVM acceleration requested. Confirm the Docker host exposes /dev/kvm." -ForegroundColor Cyan }
