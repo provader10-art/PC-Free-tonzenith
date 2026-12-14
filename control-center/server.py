@@ -294,7 +294,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if action == "start":
             if not docker_available():
-                self.send_json(503, {"error": "Docker daemon is not reachable. Check the Codespaces Codespaces Docker socket setup or start Docker Desktop."})
+                self.send_json(503, {"error": "Docker daemon is not reachable. Check the Codespaces host Docker socket or start Docker Desktop."})
                 return
             if not ENV_FILE.exists():
                 self.send_json(400, {"error": "Create your .env settings first."})
