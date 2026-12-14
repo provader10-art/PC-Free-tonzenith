@@ -7,6 +7,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/project/scripts" "$TMP/bin"
 cp "$ROOT/scripts/start.sh" "$ROOT/scripts/compose.sh" "$TMP/project/scripts/"
+chmod +x "$TMP/project/scripts/start.sh"
 cp "$ROOT/docker-compose.yml" "$ROOT/docker-compose.codespaces.yml" "$ROOT/.env.example" "$TMP/project/"
 cat > "$TMP/bin/docker" <<'MOCK'
 #!/usr/bin/env bash
