@@ -56,6 +56,8 @@ def read_env() -> dict[str, str]:
         key, value = line.split("=", 1)
         if key in ALLOWED:
             values[key] = value.strip().strip('"').strip("'")
+    if os.environ.get("CODESPACES", "").lower() == "true":
+        values["WEB_BIND_ADDRESS"] = "0.0.0.0"
     return values
 
 
@@ -250,6 +252,8 @@ class Handler(BaseHTTPRequestHandler):
         if not updated.get("WINDOWS_PASSWORD") or updated["WINDOWS_PASSWORD"] == "ChangeThisToALongUniquePassword":
             self.send_json(400, {"error": "Set a unique Windows password before saving your settings."})
             return
+        if os.environ.get("CODESPACES", "").lower() == "true":
+            updated["WEB_BIND_ADDRESS"] = "0.0.0.0"
         lines = [
             "# Managed by PC-Free Control Center. Keep this file private.",
             *[f"{key}={updated[key]}" for key in DEFAULTS],
