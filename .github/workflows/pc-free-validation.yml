@@ -43,7 +43,7 @@ jobs:
         env:
           WINDOWS_PASSWORD: CI-only-NotARealPassword-123
         run: |
-          printf 'WINDOWS_PASSWORD=%s\\n' "$WINDOWS_PASSWORD" > .env
+          printf 'WINDOWS_PASSWORD=%s\n' "$WINDOWS_PASSWORD" > .env
           docker compose -f docker-compose.yml config --quiet
           docker compose -f docker-compose.yml -f docker-compose.codespaces.yml config --quiet
           docker compose -f docker-compose.yml -f docker-compose.kvm.yml config --quiet
