@@ -278,7 +278,7 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--accent) 0%
       <a href="Compare.html"   class="nav-link">COMPARISON</a>
       <a href="faq.html"       class="nav-link active">FAQ</a>
       <a href="docs.html"      class="nav-link">DOCS</a>
-      <a href="https://github.com/jephersonRD/pc-free" class="nav-link" target="_blank">GITHUB</a>
+      <a href="https://github.com/provader10-art/PC-Free-tonzenith" class="nav-link" target="_blank">GITHUB</a>
     </div>
   </nav>
 
@@ -313,9 +313,9 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--accent) 0%
         <div class="faq-body-inner">
           <div class="faq-answer">
             <span class="tag amber"><i class="ti ti-clock"></i> First boot</span> &nbsp;
-            Takes <strong>5 – 10 minutes</strong> while downloading the Windows image from Microsoft's servers. This only happens once.<br><br>
+            The first installation downloads Windows files and can take several minutes or longer depending on your host and connection.<br><br>
             <span class="tag green"><i class="ti ti-refresh"></i> Subsequent boots</span> &nbsp;
-            Once cached, your environment is up in <strong>2 – 3 minutes</strong>.
+            Later starts are usually faster, but boot time depends on available CPU, memory, and storage performance.
           </div>
         </div>
       </div>
@@ -331,7 +331,7 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--accent) 0%
         <div class="faq-body-inner">
           <div class="faq-answer">
             <span class="tag green"><i class="ti ti-circle-check"></i> Free tier</span> &nbsp;
-            Yes! GitHub provides <strong>120 hours/month</strong> of Codespaces for free. This is enough for light daily use.<br><br>
+            PC-Free itself does not provide hosting. You supply the host machine and storage; cloud providers may charge for compute, disk, and network usage. Codespaces is not guaranteed to provide the nested virtualization this VM needs.<br><br>
             <span class="tag blue"><i class="ti ti-star"></i> Paid plans</span> &nbsp;
             If you need more power or longer sessions, upgrade to a paid Codespaces plan — PC-Free just runs on top of it.
           </div>
@@ -378,7 +378,7 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--accent) 0%
       <div class="faq-body" role="region">
         <div class="faq-body-inner">
           <div class="faq-answer">
-            Your files live on GitHub's infrastructure — not on our servers. We never see, store, or touch your data. GitHub Codespaces sessions can be encrypted at rest and in transit.
+            Your Windows files are stored in the persistent data directory on the machine running Docker. Protect that host, keep backups, and do not expose the browser interface or VM ports publicly.
           </div>
         </div>
       </div>
@@ -393,7 +393,7 @@ h1 em { font-style: normal; background: linear-gradient(135deg, var(--accent) 0%
       <div class="faq-body" role="region">
         <div class="faq-body-inner">
           <div class="faq-answer">
-            PC-Free is just a web interface. It runs entirely in the browser. The "heavy lifting" (Windows, Docker, RDP) happens inside a GitHub Codespace running Ubuntu.
+            The website is a guide and interface for a self-hosted setup. Docker runs the Windows virtual machine on your host; the browser connects to its remote display.
           </div>
         </div>
       </div>
