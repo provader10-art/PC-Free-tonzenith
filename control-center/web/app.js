@@ -51,7 +51,7 @@ function renderStatus(data) {
   $("openDesktop").onclick = () => {
     const port = currentSettings.WEB_PORT || "8006";
     if (data.runtimeMode === "codespaces-software" && location.hostname.endsWith(".app.github.dev")) {
-      const desktopHost = location.hostname.replace(/-\\d+\\.app\\.github\\.dev$/, "-" + port + ".app.github.dev");
+      const desktopHost = location.hostname.replace(/-\d+\.app\.github\.dev$/, "-" + port + ".app.github.dev");
       window.open("https://" + desktopHost, "_blank", "noopener");
       return;
     }
