@@ -49,8 +49,14 @@ function renderStatus(data) {
   $("fullLogs").textContent = logs;
   $("openDesktop").disabled = false;
   $("openDesktop").onclick = () => {
-    const remoteHost = data.runtimeMode === "codespaces-software" || currentSettings.WEB_BIND_ADDRESS === "0.0.0.0";
-    window.open("http://" + (remoteHost ? location.hostname : "localhost") + ":" + (currentSettings.WEB_PORT || "8006"), "_blank", "noopener");
+    const port = currentSettings.WEB_PORT || "8006";
+    if (data.runtimeMode === "codespaces-software" && location.hostname.endsWith(".app.github.dev")) {
+      const desktopHost = location.hostname.replace(/-\\d+\\.app\\.github\\.dev$/, "-" + port + ".app.github.dev");
+      window.open("https://" + desktopHost, "_blank", "noopener");
+      return;
+    }
+    const remoteHost = currentSettings.WEB_BIND_ADDRESS === "0.0.0.0";
+    window.open("http://" + (remoteHost ? location.hostname : "localhost") + ":" + port, "_blank", "noopener");
   };
   if (!settingsInitialized || !$("settingsForm").dataset.edited) fillSettings(currentSettings);
 }
