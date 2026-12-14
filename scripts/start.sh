@@ -22,9 +22,31 @@ if [[ ! -f .env ]]; then
   echo "Created .env. Edit WINDOWS_PASSWORD to a strong, unique password, then run again."
   exit 1
 fi
-if grep -Eq '^WINDOWS_PASSWORD=ChangeThisToALongUniquePassword$' .env; then
+if grep -Eq '^WINDOWS_PASSWORD=ChangeThisToALongUniquePassword
+echo "Validating Docker Compose configuration ($PCFREE_RUNTIME_MODE mode)..."
+pcfree_compose config --quiet
+echo "Starting PC-Free. First boot downloads and installs Windows 10 and may take a long time."
+pcfree_compose up -d
+echo
+pcfree_compose ps
+echo
+echo "Open the forwarded/local desktop viewer on port ${WEB_PORT:-8006}."
+if [[ "$PCFREE_RUNTIME_MODE" == "kvm" ]]; then
+  echo "KVM hardware acceleration is enabled."
+else
+  echo "WARNING: QEMU software emulation is enabled. Expect very slow Windows performance."
+fi
+echo "Live logs: docker compose ${PCFREE_COMPOSE_FILES[*]} logs -f windows"
+ .env; then
   echo "ERROR: Change the example password in .env before starting."
   exit 1
+fi
+if [[ "${CODESPACES:-}" == "true" ]]; then
+  if grep -q '^WEB_BIND_ADDRESS=' .env; then
+    sed -i 's/^WEB_BIND_ADDRESS=.*/WEB_BIND_ADDRESS=0.0.0.0/' .env
+  else
+    echo 'WEB_BIND_ADDRESS=0.0.0.0' >> .env
+  fi
 fi
 mkdir -p data/windows data/shared
 echo "Validating Docker Compose configuration ($PCFREE_RUNTIME_MODE mode)..."
