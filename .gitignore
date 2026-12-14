@@ -1,0 +1,13 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Windows VM data (large, persistent, and potentially sensitive)
+data/
+windows/
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
