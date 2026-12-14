@@ -22,7 +22,7 @@ HOST = os.environ.get("PCFREE_CONTROL_HOST", "127.0.0.1")
 MAX_BODY = 16_384
 
 DEFAULTS = {
-    "WINDOWS_VERSION": "11",
+    "WINDOWS_VERSION": "10",
     "WINDOWS_LANGUAGE": "English",
     "WINDOWS_USERNAME": "PCFree",
     "WINDOWS_RAM": "4G",
@@ -33,7 +33,7 @@ DEFAULTS = {
 }
 ALLOWED = set(DEFAULTS) | {"WINDOWS_PASSWORD"}
 VALIDATORS = {
-    "WINDOWS_VERSION": re.compile(r"^(10|11|[0-9]{2,4})$"),
+    "WINDOWS_VERSION": re.compile(r"^(10|10l|10e|11|11l|11e)$"),
     "WINDOWS_LANGUAGE": re.compile(r"^[A-Za-z0-9_-]{2,32}$"),
     "WINDOWS_USERNAME": re.compile(r"^[A-Za-z0-9_.-]{1,32}$"),
     "WINDOWS_RAM": re.compile(r"^[1-9][0-9]?(?:G|M)$"),
