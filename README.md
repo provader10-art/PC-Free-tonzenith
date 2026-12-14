@@ -1,533 +1,167 @@
-# PC-Free - Windows 10 in GitHub Codespaces | Run Windows 10 Free in Browser
+# PC-Free — self-hosted Windows desktop in your browser
 
-Run a complete Windows 10 environment in your browser using Docker and GitHub Codespaces. Free, fast, and no installation required.
+PC-Free packages the [dockur/windows](https://github.com/dockur/windows) virtual machine with a browser-based remote desktop interface. This fork adds a beginner-friendly Docker Compose setup, example configuration, launch helpers, and a clearer setup guide.
 
-[![GitHub stars](https://img.shields.io/github/stars/jephersonRD/pc-free?style=social)](https://github.com/jephersonRD/pc-free/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/jephersonRD/pc-free?style=social)](https://github.com/jephersonRD/pc-free/network/members)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Windows 10](https://img.shields.io/badge/Windows-10-0078D6?style=flat&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+> **Important:** PC-Free is self-hosted software. It does not provide a free hosted Windows computer. You supply the machine, storage, network, and Windows licensing required for your use. GitHub Codespaces and other cloud environments may not expose the nested virtualization/KVM support this VM needs, and cloud usage can incur charges.
 
-**[🇪🇸 Español](#español)** • **[🚀 Quick Start](#quick-start-run-windows-10-in-5-minutes)** • **[📖 Documentation](#documentation)** • **[🐛 Report Bug](https://github.com/jephersonRD/pc-free/issues)**
+## Quick start
 
-![Windows 10 Desktop in Browser](./images/windows10-desktop.png)
+### What you need
 
----
+- A Linux host with hardware virtualization (Intel VT-x or AMD-V) enabled and available as `/dev/kvm`.
+- Docker Engine and the Docker Compose v2 plugin.
+- At least 2 GB of available RAM; 8 GB or more is recommended for a more comfortable Windows desktop.
+- At least 32 GB of free disk space.
+- A valid Windows license where required.
 
-## What is PC-Free?
+The upstream container documents Linux with KVM as the recommended host. See its [requirements](https://github.com/dockur/windows#requirements-) before using Windows or another platform.
 
-PC-Free is an open-source project that lets you run Windows 10 directly in your web browser using GitHub Codespaces and Docker. No local installation, no powerful hardware required, completely free.
-
-### Key Benefits
-
-- ✅ **100% Free** - No hidden costs or subscriptions
-- ✅ **Browser-Based** - Access Windows from any device
-- ✅ **5-Minute Setup** - Deploy Windows 10 in minutes
-- ✅ **No PC Required** - Run Windows without owning a Windows PC
-- ✅ **Docker Container** - Isolated, secure, and portable
-- ✅ **Persistent Data** - Your files and apps survive restarts
-- ✅ **Open Source** - MIT licensed, community-driven
-
----
-
-## Table of Contents
-
-- [Features](#features)
-- [Use Cases](#use-cases---when-to-use-pc-free)
-- [Quick Start](#quick-start-run-windows-10-in-5-minutes)
-- [System Requirements](#system-requirements)
-- [Installation Guide](#guía-rápida)
-- [Usage Instructions](#usage-instructions)
-- [Configuration Options](#configuration-options)
-- [FAQ](#frequently-asked-questions-faq)
-- [Troubleshooting](#troubleshooting-common-issues)
-- [Contributing](#contributing)
-- [License](#license)
-
----
-
-
-
-## Comparison: PC-Free vs Alternatives
-
-Compare PC-Free with other Windows cloud solutions:
-
-| Feature | PC-Free | Azure Virtual Desktop | AWS WorkSpaces | Local VM |
-|---------|---------|----------------------|----------------|----------|
-| **Monthly Cost** | ✅ $0 (Free) | ❌ $31-100+ | ❌ $25-75+ | ✅ $0 (Free) |
-| **Setup Time** | ⚡ 5 minutes | ⏱️ 30+ minutes | ⏱️ 30+ minutes | ⏱️ 15-30 minutes |
-| **Hardware Required** | ✅ None | ✅ None | ✅ None | ❌ Powerful PC needed |
-| **Browser Access** | ✅ Yes | ✅ Yes | ✅ Yes | ⚠️ Limited |
-| **Open Source** | ✅ Yes | ❌ No | ❌ No | ⚠️ Partial |
-| **Data Persistence** | ✅ Yes | ✅ Yes | ✅ Yes | ✅ Yes |
-
----
-
-## Quick Start: Run Windows 10 in 5 Minutes
-
-### Method 1: One-Click GitHub Codespaces (Recommended)
-
-The fastest way to get Windows 10 running in your browser:
-
-1. **Fork this repository** - Click "Fork" button at top right
-2. **Open Codespace** - Click "Code" → "Codespaces" → "Create codespace on main"
-3. **Wait for setup** - Environment loads automatically (~2 minutes)
-4. **Follow the Guía Rápida below**
-
-### Method 2: Manual Docker Setup
-
-For local Docker installation, see the complete guide below.
-
----
-
-## Guía Rápida
-
-### 1️⃣ Verifica el almacenamiento disponible
+### 1. Download your fork
 
 ```bash
-df -h
+git clone https://github.com/provader10-art/PC-Free-tonzenith.git
+cd PC-Free-tonzenith
 ```
 
-Escoge la partición con más espacio libre.
-
-### 2️⃣ Crea la carpeta de datos para Docker
+### 2. Create your private settings file
 
 ```bash
-sudo mkdir -p /tmp/docker-data
+cp .env.example .env
 ```
 
-### 3️⃣ Configura Docker
+Open `.env` and change `WINDOWS_PASSWORD` to a strong, unique password. You can also change the Windows version, memory, CPU, and disk size there.
 
-Edita el archivo:
+**Never commit your real `.env` file.** It is excluded by `.gitignore`.
+
+### 3. Start PC-Free
+
+On Linux:
 
 ```bash
-sudo nano /etc/docker/daemon.json
+chmod +x scripts/*.sh
+./scripts/start.sh
 ```
 
-Agrega:
-
-```json
-{
-  "data-root": "/tmp/docker-data"
-}
-```
-
-### 4️⃣ Reinicia tu Codespace
-
-Para aplicar los cambios de configuración.
-
-### 5️⃣ Verifica Docker
+Or use Docker Compose directly:
 
 ```bash
-docker info
+docker compose up -d
 ```
 
-Asegúrate de que `Docker Root Dir` sea `/tmp/docker-data`.
+On Windows PowerShell, after configuring Docker Desktop and confirming the host supports the required virtualization:
 
----
-
-## 🧱 Archivo `windows10.yml`
-
-```yaml
-# Antes de ejecutar docker-compose up, ejecuta:
-# bash check_github_follow.sh || exit 1
-# Si no sigues a https://github.com/jephersonRD, el entorno no se iniciará.
-services:
-  windows:
-    image: dockurr/windows
-    container_name: windows
-    environment:
-      VERSION: "10"
-      USERNAME: ${WINDOWS_USERNAME}
-      PASSWORD: ${WINDOWS_PASSWORD}
-      RAM_SIZE: "10G"
-      CPU_CORES: "4"
-    cap_add:
-      - NET_ADMIN
-    ports:
-      - "8006:8006"
-      - "3389:3389/tcp"
-    volumes:
-      - /tmp/docker-data:/mnt/disco1
-      - windows-data:/mnt/windows-data
-    devices:
-      - "/dev/kvm:/dev/kvm"
-      - "/dev/net/tun:/dev/net/tun"
-    stop_grace_period: 2m
-    restart: always
-
-volumes:
-  windows-data:
+```powershell
+.\Start-PC-Free.ps1
 ```
 
----
+### 4. Open your Windows desktop
 
-## 🗝️ Archivo `.env`
+Go to **http://localhost:8006**.
 
-```ini
-WINDOWS_USERNAME=YourUsername
-WINDOWS_PASSWORD=YourPassword
-GITHUB_USER=YourGitHubUsername
-```
-
-### 🛑 Agrega este archivo a tu `.gitignore`:
+The first launch downloads the Windows installation files and creates the virtual machine. It can take several minutes. Follow the setup with:
 
 ```bash
-echo ".env" >> .gitignore
+docker compose logs -f windows
 ```
 
----
+## Everyday commands
 
-## ▶️ Inicia el contenedor
+Run these from the repository folder:
 
-### Iniciar por primera vez
+| Action | Command |
+| --- | --- |
+| Start | `docker compose up -d` |
+| Stop and keep files | `docker compose stop` |
+| Restart | `docker compose restart` |
+| See status | `docker compose ps` |
+| Follow logs | `docker compose logs -f windows` |
+| Stop and remove container | `docker compose down` |
+
+Linux helper scripts are also included:
+
+- `./scripts/start.sh` — checks Docker, configuration, and KVM before starting.
+- `./scripts/stop.sh` — stops the VM without deleting its data.
+- `./scripts/status.sh` — shows container status and recent logs.
+
+## Configure your VM
+
+All personal settings are in `.env`. The defaults are intentionally modest:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `WINDOWS_VERSION` | `11` | Windows version to install (`10` or `11`) |
+| `WINDOWS_LANGUAGE` | `English` | Installation language |
+| `WINDOWS_USERNAME` | `PCFree` | Windows account name |
+| `WINDOWS_PASSWORD` | You choose | Windows account password |
+| `WINDOWS_RAM` | `4G` | RAM assigned to the VM |
+| `WINDOWS_CPU_CORES` | `2` | Virtual CPU cores |
+| `WINDOWS_DISK_SIZE` | `64G` | Virtual disk capacity |
+| `WEB_PORT` | `8006` | Browser interface port |
+| `WEB_BIND_ADDRESS` | `127.0.0.1` | Host interface for the browser interface |
+
+After changing settings, apply them with:
 
 ```bash
-docker-compose -f windows10.yml up
+docker compose up -d --force-recreate
 ```
 
-### 🔌 Apagar la PC
+Some installation options only take effect when the VM is first created. Back up your VM data before making major changes.
 
-```bash
-docker stop windows
-```
+## Where your data lives
 
----
+- `data/windows/` — persistent Windows virtual disk and machine files.
+- `data/shared/` — host folder mounted for file exchange, where supported by the upstream image.
+- `.env` — private configuration and password; do not share it.
 
-## System Requirements
+Stopping or recreating the container does not remove the Windows data.
 
-### For GitHub Codespaces (Recommended)
+**To permanently erase the VM:** stop the container, then manually delete `data/windows/`. This permanently removes Windows and every file inside it. Back up anything important first.
 
-- GitHub account (free tier supported)
-- Modern web browser (Chrome 90+, Firefox 88+, Edge 90+, Safari 14+)
-- 10GB+ available Codespace storage
-- Stable internet connection (2 Mbps+ recommended)
+## Security
 
-### For Local Docker Installation
+- The browser port binds to `127.0.0.1` by default and is not intended to be exposed directly to the public internet.
+- Do not set `WEB_BIND_ADDRESS=0.0.0.0` unless you have configured an authenticated private access layer and understand the exposure.
+- Do not publish RDP port 3389 directly to the internet.
+- Use a unique Windows password and keep `.env` private.
+- Treat the VM disk and shared folder as sensitive data.
 
-- Docker Engine 20.10 or higher
-- 20GB+ free disk space
-- 8GB+ RAM (16GB recommended)
-- KVM support (Linux hosts) or Hyper-V (Windows hosts)
-- Operating System: Linux, macOS, or Windows 10/11 Pro
+## Platform compatibility
 
----
+| Host | Status |
+| --- | --- |
+| Linux with working KVM | Recommended |
+| Windows 11 + Docker Desktop | Requires nested virtualization and KVM access; not guaranteed on every machine |
+| macOS + Docker Desktop | Not listed as a supported KVM host by the upstream project |
+| GitHub Codespaces | Not guaranteed; KVM/nested virtualization may be unavailable |
+| Generic VPS/cloud VM | Only if the provider supports nested virtualization and exposes KVM |
 
-## Usage Instructions
-
-### Start Windows Environment
-
-Start the Windows container:
-
-```bash
-docker-compose -f windows10.yml up -d
-```
-
-### Stop Windows Environment
-
-Stop the Windows container gracefully:
-
-```bash
-docker stop windows
-```
-
-### Restart Windows
-
-Restart the container (useful after freezes):
-
-```bash
-docker restart windows
-```
-
-### View Container Logs
-
-Monitor Windows container activity:
-
-```bash
-docker logs -f windows
-```
-
-Press Ctrl+C to exit log view.
-
-### Complete Removal
-
-Remove container and all data volumes:
-
-```bash
-docker-compose -f windows10.yml down -v
-```
-
-**⚠️ Warning**: This deletes all Windows data permanently.
-
----
-
-## Configuration Options
-
-### Customize System Resources
-
-Edit `windows10.yml` to adjust resources:
-
-```yaml
-environment:
-  VERSION: "10"              # Windows version (10 or 11)
-  RAM_SIZE: "10G"           # RAM allocation
-  CPU_CORES: "4"            # CPU core count
-  DISK_SIZE: "64G"          # Virtual disk size
-  USERNAME: ${WINDOWS_USERNAME}
-  PASSWORD: ${WINDOWS_PASSWORD}
-```
-
-### Switch to Windows 11
-
-Change Windows version in environment:
-
-```yaml
-environment:
-  VERSION: "11"  # Windows 11
-```
-
-### Enable RDP Access
-
-Add RDP port mapping for native Remote Desktop:
-
-```yaml
-ports:
-  - "8006:8006"    # Web interface (noVNC)
-  - "3389:3389"    # RDP protocol
-```
-
-Connect using RDP client: `localhost:3389`
-
-### Adjust Performance Settings
-
-For slower systems, reduce resource allocation:
-
-```yaml
-environment:
-  RAM_SIZE: "6G"     # Minimum for Windows 10
-  CPU_CORES: "2"     # Minimum cores
-```
-
----
-
-## Screenshots
-
-### Windows 10 Desktop Interface
-![Windows 10 Desktop](./images/windows10-desktop.png)
-
-### Windows 11 Alternative
-![Windows 11 About](./images/windows11-about.png)
-
-### Browser-Based Access
-![Browser Interface](./images/browser-interface.png)
-
----
-
-## Frequently Asked Questions (FAQ)
-
-### How long does Windows take to boot?
-
-- **Initial boot**: 5-10 minutes (downloading Windows image)
-- **Subsequent boots**: 2-3 minutes
-
-### Can I install additional software?
-
-Yes! You have full administrator access. Installed software persists in Docker volumes between restarts.
-
-### Does this work on GitHub free tier?
-
-Yes! GitHub free tier includes 60 hours/month of Codespaces, which is sufficient for regular testing and development work.
-
-### Can I use this for gaming?
-
-Limited. Codespaces don't have GPU acceleration. Light, older games may work, but modern 3D games won't run well.
-
-### Is this legal to use?
-
-Yes, provided you have a valid Windows license. This uses official Windows installation methods. Check Microsoft's licensing terms for your use case.
-
-### How secure is this setup?
-
-Your Windows environment runs in an isolated Docker container within your private GitHub Codespace. Only you have access unless you share the Codespace link.
-
-### Can I access my files from outside?
-
-Yes, files stored in Docker volumes persist between sessions. You can also mount external volumes or use cloud storage within Windows.
-
-### What internet speed do I need?
-
-Minimum 2 Mbps for basic usage. 5+ Mbps recommended for smooth experience. Initial setup requires downloading ~4GB Windows image.
-
----
-
-## Troubleshooting Common Issues
-
-### Windows Container Won't Start
-
-Check Docker logs for errors:
-
-```bash
-docker logs windows
-```
-
-Verify KVM access (Linux):
-
-```bash
-ls -la /dev/kvm
-```
-
-### Slow Performance Issues
-
-1. Reduce RAM allocation to 6G
-2. Reduce CPU cores to 2
-3. Close other resource-intensive Codespace apps
-4. Check Codespace resource usage
-
-### Cannot Access Port 8006
-
-1. Go to "Ports" tab in Codespace
-2. Make port 8006 visibility "Public"
-3. Click globe icon to open in browser
-4. Check firewall settings if on local Docker
-
-### Storage Full Error
-
-Clean Docker cache and unused images:
-
-```bash
-# Remove unused Docker data
-docker system prune -a
-
-# Check available space
-df -h
-```
-
-### Container Keeps Restarting
-
-Check if KVM is available:
-
-```bash
-# Linux
-ls -l /dev/kvm
-
-# If not available, may need to enable KVM in BIOS
-```
-
-### Black Screen After Login
-
-1. Wait 2-3 minutes for desktop to load
-2. Try refreshing browser
-3. Check if container is still running: `docker ps`
-4. Restart container: `docker restart windows`
-
----
-
-## Roadmap - Upcoming Features
-
-- [x] Windows 10 support
-- [x] Docker Compose setup
-- [x] Web interface (noVNC)
-- [x] Persistent storage volumes
-- [x] Windows 11 support
-- [ ] One-click installer script
-- [ ] GPU passthrough (local Docker)
-- [ ] Audio support improvement
-- [ ] Clipboard synchronization
-- [ ] Pre-configured Windows templates
-- [ ] Multiple Windows instances
-- [ ] Automated backup system
-- [ ] Performance optimization guide
-
-[Vote for features →](https://github.com/jephersonRD/pc-free/discussions)
-
----
-
-## Contributing
-
-Contributions are welcome! Help improve PC-Free:
-
-1. **Fork** the project repository
-2. **Create** feature branch: `git checkout -b feature/AmazingFeature`
-3. **Commit** changes: `git commit -m 'Add AmazingFeature'`
-4. **Push** to branch: `git push origin feature/AmazingFeature`
-5. **Open** a Pull Request
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
-
-### Ways to Contribute
-
-- 🐛 Report bugs and issues
-- 💡 Suggest new features
-- 📝 Improve documentation
-- 🔧 Submit bug fixes
-- ⭐ Star and share the project
-
----
-
-## Community & Support
-
-- 💬 [GitHub Discussions](https://github.com/jephersonRD/pc-free/discussions) - Ask questions
-- 🐛 [Issue Tracker](https://github.com/jephersonRD/pc-free/issues) - Report bugs
-- ⭐ [Star this repo](https://github.com/jephersonRD/pc-free) - Show support
-- 👤 Follow [@jephersonRD](https://github.com/jephersonRD) for updates
-
----
+GitHub Codespaces is not an unlimited free Windows host. Check current usage limits and pricing before attempting to run a VM there.
 
 ## Documentation
 
-- 📖 [Full Documentation](https://github.com/jephersonRD/pc-free/wiki)
-- 🚀 [Advanced Setup Guide](https://github.com/jephersonRD/pc-free/wiki/Advanced-Setup)
-- 🔧 [Troubleshooting Guide](https://github.com/jephersonRD/pc-free/wiki/Troubleshooting)
-- 🎯 [Best Practices](https://github.com/jephersonRD/pc-free/wiki/Best-Practices)
+- [Beginner setup and troubleshooting guide](docs/SETUP.md)
+- [Quick Start website page](quickstart.html)
+- [Full documentation website](docs.html)
+- [Frequently asked questions](faq.html)
+- [Upstream dockur/windows documentation](https://github.com/dockur/windows)
+- [Upstream environment variables](https://github.com/dockur/windows/blob/master/docs/environment.md)
 
----
+## Troubleshooting
 
-## License
+**`/dev/kvm` does not exist:** Enable Intel VT-x or AMD-V in BIOS/UEFI and configure KVM on the Linux host. If you are using a VPS, ask the provider whether nested virtualization is supported.
 
-Distributed under the MIT License. See [LICENSE](LICENSE) file for more information.
+**Docker cannot access KVM:** Check the device permissions and ensure the Docker daemon can access `/dev/kvm`. Avoid making the container privileged as a quick fix.
 
----
+**Port 8006 is busy:** Change `WEB_PORT` in `.env`, then recreate the container.
 
-## Acknowledgments
+**Windows is still installing:** The first boot is slower. Follow the container logs and wait for installation to finish.
 
-Special thanks to:
+**Not enough memory or disk:** Reduce the VM allocation only if the host still has enough resources for Docker and the guest OS. Keep free disk space available for the virtual disk.
 
-- [dockurr/windows](https://github.com/dockurr/windows) - Docker Windows image
-- [GitHub Codespaces](https://github.com/features/codespaces) - Cloud development environment
-- All our [amazing contributors](https://github.com/jephersonRD/pc-free/graphs/contributors)
+If you still need help, open an issue in [this fork](https://github.com/provader10-art/PC-Free-tonzenith/issues) and include the relevant logs. Remove passwords, tokens, and other private information before posting.
 
----
+## Credits and license
 
-## Support the Project
+This fork builds on the original [PC-Free project by JephersonRD](https://github.com/jephersonRD/PC-Free) and the [dockur/windows](https://github.com/dockur/windows) container. Review the upstream repositories for their respective licenses and attribution requirements before redistributing modified copies.
 
-If PC-Free helped you, consider:
-
-- ⭐ **Starring** this repository
-- 🐦 **Sharing** on social media
-- 📝 **Writing** a blog post about it
-- 🤝 **Contributing** code or documentation
-
----
-
-## 🇪🇸 Español
-
-### Inicio Rápido en Español
-
-1. Haz fork del repositorio
-2. Abre en Codespace
-3. Sigue la Guía Rápida arriba
-4. Accede al puerto 8006
-
-[Ver documentación completa →](https://github.com/jephersonRD/pc-free/wiki)
-
----
-
-<div align="center">
-
-**⭐ Star this repo if you found it helpful!**
-
-Made with ❤️ for developers who need Windows without owning a PC
-
-[⬆ Back to top](#pc-free---windows-10-in-github-codespaces--run-windows-10-free-in-browser)
-
-</div>
+The original repository metadata does not declare a license file in this fork. Do not assume that the upstream website's badges alone grant rights to redistribute every asset or file.
