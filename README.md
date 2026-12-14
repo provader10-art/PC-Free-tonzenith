@@ -85,7 +85,7 @@ Run these from the repository folder:
 
 Linux helper scripts are also included:
 
-- `./scripts/start.sh` — checks Docker, configuration, and KVM before starting.
+- `./scripts/start.sh` — checks Docker and configuration, then selects KVM or software emulation based on the host.
 - `./scripts/stop.sh` — stops the VM without deleting its data.
 - `./scripts/restart.sh` — restarts the VM without deleting its data.
 - `./scripts/status.sh` — shows container status and recent logs.
@@ -190,7 +190,7 @@ On Windows, run `Start-Control-Center.ps1`.
 
 ### GitHub Codespaces
 
-Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith&ref=feat%2Fpc-free-control-center). The included devcontainer installs Docker-in-Docker, forwards ports 8765 and 8006 privately, and starts the dashboard. Use the VM-mode steps below to start Windows 10 through software emulation when KVM is unavailable. Codespaces host restrictions and resource limits can still prevent the guest from booting; usage may incur charges.
+Open [your fork in GitHub Codespaces](https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith&ref=fix%2Fwindows10-codespaces). The included devcontainer installs Docker-in-Docker, forwards ports 8765 and 8006 privately, and starts the dashboard. Use the VM-mode steps below to start Windows 10 through software emulation when KVM is unavailable. Codespaces host restrictions and resource limits can still prevent the guest from booting; usage may incur charges.
 
 The saved Windows password is never returned to the browser. Settings are validated and written to the ignored, private `.env` file.
 
