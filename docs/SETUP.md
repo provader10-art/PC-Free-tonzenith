@@ -101,7 +101,7 @@ The upstream container does not list macOS as a supported host for KVM accelerat
 
 ### GitHub Codespaces and free cloud hosting
 
-The Codespaces devcontainer uses Docker-from-Docker and the Codespaces host Docker socket and selects `KVM=N` when starting the VM, so QEMU can attempt software emulation without `/dev/kvm`. This can be extremely slow. Codespaces still does not guarantee nested Docker, `/dev/net/tun`, sufficient RAM, or permission to run a nested VM. Start with a larger machine if available; even 4 cores and 16 GB RAM is not a guarantee. Codespaces usage may incur charges. This project is self-hosted software, not a free hosted Windows service.
+The Codespaces devcontainer uses Docker-from-Docker and the Codespaces host Docker socket and selects `KVM=N` when starting the VM, so QEMU can attempt software emulation without `/dev/kvm`. This can be extremely slow. Codespaces still does not guarantee Docker socket access, `/dev/net/tun`, sufficient RAM, or permission to run a nested VM. Start with a larger machine if available; even 4 cores and 16 GB RAM is not a guarantee. Codespaces usage may incur charges. This project is self-hosted software, not a free hosted Windows service.
 
 ## Network and security
 
