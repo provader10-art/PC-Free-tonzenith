@@ -130,3 +130,20 @@ Do not assume a Codespace can run this VM: Codespaces does not guarantee that ne
 - [dockur/windows README](https://github.com/dockur/windows)
 - [dockur/windows environment variables](https://github.com/dockur/windows/blob/master/docs/environment.md)
 - [Docker Compose documentation](https://docs.docker.com/compose/)
+
+
+## PC-Free Control Center
+
+Start the local dashboard from the repository root:
+
+```bash
+python3 control-center/server.py
+```
+
+Open http://localhost:8765. The dashboard uses Python's standard library and provides container status, KVM/Docker checks, settings editing, start/stop/restart controls, and recent logs. It binds to 127.0.0.1 by default. Do not expose the dashboard to an untrusted network.
+
+On Windows, use `Start-Control-Center.ps1`.
+
+### GitHub Codespaces development
+
+The repository includes `.devcontainer/devcontainer.json`. Open the fork in Codespaces and the Control Center starts on forwarded port 8765. Codespaces is intended for source editing and dashboard development. The Windows VM still requires a host with `/dev/kvm`; Codespaces does not guarantee that device or nested virtualization.

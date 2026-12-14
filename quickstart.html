@@ -60,6 +60,13 @@ cd PC-Free-tonzenith</code></pre></div></div>
     <p>Your persistent VM data is stored in <code>data/windows/</code>. Deleting that folder permanently erases the Windows installation and its files.</p>
   </section>
   <section class="card">
+    <h2>PC-Free Control Center</h2>
+    <p>Prefer a visual dashboard? Launch the local Control Center to check VM status, edit settings, start or stop the container, and inspect logs.</p>
+    <pre><code>python3 control-center/server.py</code></pre>
+    <p>Then open <code>http://localhost:8765</code>. On Windows, run <code>Start-Control-Center.ps1</code>. The dashboard runs locally and uses Python's standard library.</p>
+    <p>To edit the project in Codespaces, <a href="https://github.com/codespaces/new?repo=provader10-art%2FPC-Free-tonzenith">open your fork in GitHub Codespaces</a>. Codespaces can host the dashboard for development, but may not expose KVM for running the Windows VM.</p>
+  </section>
+  <section class="card">
     <h2>Need the full guide?</h2>
     <p>Configuration reference, platform notes, security advice, and troubleshooting are in the setup documentation.</p>
     <a class="button" href="https://github.com/provader10-art/PC-Free-tonzenith/blob/main/docs/SETUP.md">Read full setup guide</a>
